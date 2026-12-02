@@ -1,0 +1,45 @@
+services:
+  mysql:
+    image: mysql:9
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-datapilot_root_2026}
+      MYSQL_ROOT_HOST: "%"          # 不设这个，root 只能从容器内连，app 连不上
+      MYSQL_DATABASE: datapilot_dw
+      MYSQL_USER: ${DB_RO_USER:-datapilot_ro}
+      MYSQL_PASSWORD: ${DB_RO_PASSWORD:-Datapilot_ro_2026}
+    ports:
+      - "127.0.0.1:3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./scripts/ddl.sql:/docker-entrypoint-initdb.d/01-ddl.sql:ro
+      - ./scripts/ddl_trace.sql:/docker-entrypoint-initdb.d/02-trace.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      DB_HOST: mysql                # 覆盖 .env 里的 127.0.0.1
+      DB_PORT: "3306"
+      DB_NAME: datapilot_dw
+    ports:
+      - "8001:8000"                 # 宿主机 8000 被 taskflow 占用，对外走 8001
+    volumes:
+      - app_data:/app/data
+
+volumes:
+  mysql_data:
+  app_data:
+
+

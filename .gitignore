@@ -1,0 +1,18 @@
+# 虚拟环境（别人 clone 后自己建，不能进仓库）
+.venv/
+
+# Python 缓存
+__pycache__/
+*.py[cod]
+
+# 本地配置（含 API Key，绝不能进仓库）
+.env
+
+# IDE
+.idea/
+.jbeval/
+
+# 向量库持久化目录 / 本地元数据（体积大且可重建，不能进仓库）
+data/
+*.sqlite3
+.pytest_cache/

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DataPilot · 用中文问数据</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">DP</span>
+    <div class="brand-text">
+      <h1>DataPilot</h1>
+      <p>问数据，也问制度</p>
+    </div>
+  </div>
+  <div class="conn">
+    <input id="token" type="password" placeholder="Bearer token，如 dev-east" autocomplete="off" spellcheck="false">
+    <button id="save-token" class="ghost" type="button">保存</button>
+    <span id="dot" class="dot" title="检查服务连通中"></span>
+  </div>
+</header>
+
+<main id="stream" class="stream">
+  <section class="empty" id="empty">
+    <h2>问一句就行</h2>
+    <p class="hint">带「成交额 / 订单 / 环比 / 排名」这类词走问数，其余走制度文档。</p>
+    <div class="samples">
+      <button class="sample" type="button">2026年10月华东区各品类成交额环比变化</button>
+      <button class="sample" type="button">各渠道退款率排名</button>
+      <button class="sample" type="button">住宿标准是多少</button>
+      <button class="sample" type="button">报销要在几天内提交</button>
+    </div>
+  </section>
+</main>
+
+<footer class="composer">
+  <textarea id="input" rows="1" placeholder="输入问题 · Enter 发送 · Shift+Enter 换行"></textarea>
+  <button id="send" type="button">发送</button>
+</footer>
+
+<script src="echarts.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
