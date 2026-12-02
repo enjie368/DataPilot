@@ -14,7 +14,7 @@ if str(ROOT_DIR) not in sys.path:
 
 from fastapi import APIRouter, Depends, HTTPException
 
-from app.application.ask_knowledge import  AskKnowledge
+from app.application.ask_knowledge import KB_DOCS, AskKnowledge, route_channel
 from app.application.ask_question import (PRICE_IN_PER_M, PRICE_OUT_PER_M,
                                           AskQuestion)
 from app.application.attribution import Attribution
@@ -121,6 +121,15 @@ def _is_why(question: str) -> bool:
     return any(word in text for word in WHY_WORDS)
 
 
+def _is_policy(question: str) -> bool:
+    '''制度问题走文档通道：既没有数据词、又命中制度词才算。'''
+
+    text = (question or "").strip()
+    if route_channel(text) != KB_DOCS:
+        return False
+    return any(word in text for word in POLICY_WORDS)
+
+
 def _continues_agent(question: str, last_channel: str) -> bool:
     '''上一轮是归因、且本句是不带指标词的短追问时，继续走 ReAct。'''
 
@@ -210,7 +219,7 @@ def ask(payload: AskRequest,
     memory = get_memory()
     session = f"{identity.employee_id}:{payload.session_id or ''}"
 
-    if payload.datasource_id == DS_DOCS:
+    if payload.datasource_id == DS_DOCS or _is_policy(payload.question):
         return AskResponse.from_answer(
             kb_use_case.execute(payload.question, user_id=identity.employee_id))
 

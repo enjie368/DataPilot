@@ -21,6 +21,8 @@ from app.application.permissions import (AccessDenied, allows, inject_scope,
 logger = logging.getLogger(__name__)
 
 ERROR_PREFIX = "SQL 执行失败（"
+SQL_HINTS = ("SELECT", "WITH", "INSERT", "UPDATE", "DELETE", "REPLACE",
+             "CREATE", "DROP", "ALTER", "TRUNCATE", "SHOW", "DESCRIBE", "EXPLAIN")
 
 PRICE_IN_PER_M = 2.0
 PRICE_OUT_PER_M = 8.0
@@ -80,6 +82,9 @@ class AskQuestion:
         trace_id = f"tr_{uuid4().hex[:12]}"
         started = time.perf_counter()
         candidate = self._generate_sql.generate(question, history=history)
+        if not any(hint in (candidate.sql or "").upper() for hint in SQL_HINTS):
+            return self._rejected(trace_id, candidate,
+                                  "这个问题数据库回答不了", started)
         try:
             scoped, touched = inject_scope(candidate.sql, regions)
         except AccessDenied as exc:
